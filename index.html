@@ -13,10 +13,10 @@
     .section { display: none; }
     .section.active { display: block; }
     input { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
-    .btn { background: #0066ff; color: #fff; border: none; padding: 11px; border-radius: 6px; font-size: 16px; cursor: pointer; width: 100%; margin-top: 10px; }
-    #dl-btn { background: #28a745; display: none; }
+    .btn { background: #0066ff; color: #fff; border: none; padding: 11px; border-radius: 6px; font-size: 16px; cursor: pointer; width: 100%; margin-top: 10px; font-weight: 500; }
+    #dl-btn { background: #28a745; display: none; margin-top: 12px; }
     #qr-box { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid #eee; }
-    #qr-img { width: 220px; height: 220px; border: 1px solid #eee; padding: 8px; background: #fff; }
+    #qr-img { width: 220px; height: 220px; border: 1px solid #eee; padding: 8px; background: #fff; display: block; margin: 0 auto; }
   </style>
 </head>
 <body>
@@ -63,8 +63,14 @@
   function showQR(data) {
     dlBtn.style.display = "none";
     qrBox.style.display = "block";
-    qrImg.onload = () => { dlBtn.style.display = "block"; };
-    qrImg.src = "https://qrserver.com" + encodeURIComponent(data);
+    qrImg.onload = function() {
+      dlBtn.style.display = "block";
+    };
+    qrImg.onerror = function() {
+      alert("Could not load QR image. Check your internet connection.");
+    };
+    const apiBase = "https://" + "https://qrserver.com";
+    qrImg.src = apiBase + "?size=300x300&margin=10&data=" + encodeURIComponent(data);
   }
 
   function makeTextQR() {
@@ -80,19 +86,27 @@
     const tn = document.getElementById("upi-note").value.trim();
     if (!pa.includes("@") || !pn) return alert("Enter valid UPI ID and Name.");
 
-    let upi = `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(pn)}&cu=INR`;
-    if (am > 0) upi += `&am=${encodeURIComponent(am)}`;
-    if (tn) upi += `&tn=${encodeURIComponent(tn)}`;
+    let upi = "upi://pay?pa=" + encodeURIComponent(pa) + "&pn=" + encodeURIComponent(pn) + "&cu=INR";
+    if (parseFloat(am) > 0) upi += "&am=" + encodeURIComponent(am);
+    if (tn) upi += "&tn=" + encodeURIComponent(tn);
     showQR(upi);
   }
 
   async function downloadQR() {
-    const res = await fetch(qrImg.src);
-    const blob = await res.blob();
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "qr-code.png";
-    a.click();
+    try {
+      const response = await fetch(qrImg.src);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "upi-qr-code.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      window.open(qrImg.src, "_blank");
+    }
   }
 </script>
 </body>
