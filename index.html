@@ -3,428 +3,97 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Free Text & UPI QR Code Generator</title>
+  <title>Text & UPI QR Generator</title>
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      margin: 0;
-      background-color: #f4f4f9;
-      padding: 16px;
-      box-sizing: border-box;
-    }
-    .card {
-      background: white;
-      padding: 2rem;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      text-align: center;
-      width: 100%;
-      max-width: 380px;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      background: #eef1f6;
-      padding: 4px;
-      border-radius: 8px;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 8px;
-      border: none;
-      background: transparent;
-      border-radius: 6px;
-      font-weight: 600;
-      color: #555;
-      cursor: pointer;
-      margin: 0;
-    }
-    .tab-btn.active {
-      background: white;
-      color: #0066ff;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-    }
-    .form-section { display: none; }
-    .form-section.active { display: block; }
-    input {
-      width: 100%;
-      padding: 10px;
-      margin: 8px 0;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      box-sizing: border-box;
-      font-size: 15px;
-    }
-    button.action-btn {
-      background-color: #0066ff;
-      color: white;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 6px;
-      font-size: 16px;
-      font-weight: 500;
-      cursor: pointer;
-      width: 100%;
-      margin-top: 10px;
-    }
-    button.action-btn:hover { background-color: #0052cc; }
-    #download-btn {
-      background-color: #28a745;
-      display: none;
-      margin-top: 12px;
-    }
-    #download-btn:hover { background-color: #218838; }
-    #qr-wrapper {
-      display: none;
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid #eee;
-    }
-    #qrcode {
-      display: flex;
-      justify-content: center;
-      padding: 12px;
-      background: white;
-    }
-    #qrcode canvas {
-      max-width: 100%;
-      height: auto;
-      border: 1px solid #f0f0f0;
-    }
+    body { font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background: #f4f4f9; padding: 16px; }
+    .card { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; width: 100%; max-width: 360px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 16px; background: #eef1f6; padding: 4px; border-radius: 8px; }
+    .tab-btn { flex: 1; padding: 8px; border: none; background: transparent; border-radius: 6px; font-weight: 600; color: #555; cursor: pointer; }
+    .tab-btn.active { background: #fff; color: #0066ff; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+    .section { display: none; }
+    .section.active { display: block; }
+    input { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+    .btn { background: #0066ff; color: #fff; border: none; padding: 11px; border-radius: 6px; font-size: 16px; cursor: pointer; width: 100%; margin-top: 10px; }
+    #dl-btn { background: #28a745; display: none; }
+    #qr-box { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid #eee; }
+    #qr-img { width: 220px; height: 220px; border: 1px solid #eee; padding: 8px; background: #fff; }
   </style>
 </head>
 <body>
 
 <div class="card">
-  <h2 style="margin-top: 0;">QR Code Generator</h2>
-
-  <!-- Tab Switcher -->
+  <h2 style="margin-top:0">QR Code Generator</h2>
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('standard', this)">Text / URL</button>
-    <button class="tab-btn" onclick="switchTab('upi', this)">UPI Payment</button>
+    <button class="tab-btn active" onclick="setTab('text', this)">Text / URL</button>
+    <button class="tab-btn" onclick="setTab('upi', this)">UPI Payment</button>
   </div>
 
-  <!-- Standard QR Form -->
-  <div id="standard-section" class="form-section active">
-    <input type="text" id="text-input" placeholder="Enter website URL or text..." />
-    <button class="action-btn" onclick="generateStandardQR()">Generate QR Code</button>
+  <div id="text-sec" class="section active">
+    <input type="text" id="text-val" placeholder="Enter URL or text...">
+    <button class="btn" onclick="makeTextQR()">Generate QR</button>
   </div>
 
-  <!-- UPI Payment QR Form -->
-  <div id="upi-section" class="form-section">
-    <input type="text" id="upi-id" placeholder="UPI ID (e.g., name@okicici) *" />
-    <input type="text" id="upi-name" placeholder="Payee / Business Name *" />
-    <input type="number" id="upi-amount" placeholder="Amount in ₹ (Optional)" min="1" step="any" />
-    <input type="text" id="upi-note" placeholder="Payment Note (Optional)" />
-    <button class="action-btn" onclick="generateUpiQR()">Generate UPI QR</button>
+  <div id="upi-sec" class="section">
+    <input type="text" id="upi-id" placeholder="UPI ID (e.g. name@okicici) *">
+    <input type="text" id="upi-name" placeholder="Payee Name *">
+    <input type="number" id="upi-amt" placeholder="Amount ₹ (Optional)">
+    <input type="text" id="upi-note" placeholder="Note (Optional)">
+    <button class="btn" onclick="makeUpiQR()">Generate UPI QR</button>
   </div>
 
-  <!-- QR Output & Download Section -->
-  <div id="qr-wrapper">
-    <div id="qrcode"></div>
-    <button id="download-btn" class="action-btn" onclick="downloadQR()">Download PNG</button>
+  <div id="qr-box">
+    <img id="qr-img" crossorigin="anonymous" alt="QR Code">
+    <button id="dl-btn" class="btn" onclick="downloadQR()">Download PNG</button>
   </div>
 </div>
 
 <script>
-/* Embedded Standalone QR Code Generator Engine (Zero External Dependencies) */
-const MiniQR = (function() {
-  const EXP = new Array(256), LOG = new Array(256);
-  for (let i = 0; i < 8; i++) EXP[i] = 1 << i;
-  for (let i = 8; i < 256; i++) EXP[i] = EXP[i - 4] ^ EXP[i - 5] ^ EXP[i - 6] ^ EXP[i - 8];
-  for (let i = 0; i < 255; i++) LOG[EXP[i]] = i;
+  const qrBox = document.getElementById("qr-box");
+  const qrImg = document.getElementById("qr-img");
+  const dlBtn = document.getElementById("dl-btn");
 
-  function gexp(n) { while (n < 0) n += 255; while (n >= 256) n -= 255; return EXP[n]; }
-  function glog(n) { if (n < 1) throw new Error("glog"); return LOG[n]; }
-
-  function Poly(num, shift) {
-    let offset = 0;
-    while (offset < num.length && num[offset] === 0) offset++;
-    this.num = new Array(num.length - offset + shift);
-    for (let i = 0; i < num.length - offset; i++) this.num[i] = num[i + offset];
-  }
-  Poly.prototype.get = function(i) { return this.num[i]; };
-  Poly.prototype.len = function() { return this.num.length; };
-  Poly.prototype.mul = function(e) {
-    const num = new Array(this.len() + e.len() - 1).fill(0);
-    for (let i = 0; i < this.len(); i++)
-      for (let j = 0; j < e.len(); j++)
-        num[i + j] ^= gexp(glog(this.get(i)) + glog(e.get(j)));
-    return new Poly(num, 0);
-  };
-  Poly.prototype.mod = function(e) {
-    if (this.len() - e.len() < 0) return this;
-    const ratio = glog(this.get(0)) - glog(e.get(0));
-    const num = this.num.slice();
-    for (let i = 0; i < e.len(); i++) num[i] ^= gexp(glog(e.get(i)) + ratio);
-    return new Poly(num, 0).mod(e);
-  };
-
-  function getErrorCorrectPoly(ecLen) {
-    let a = new Poly([1], 0);
-    for (let i = 0; i < ecLen; i++) a = a.mul(new Poly([1, gexp(i)], 0));
-    return a;
+  function setTab(type, btn) {
+    document.querySelectorAll(".tab-btn, .section").forEach(el => el.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(type + "-sec").classList.add("active");
+    qrBox.style.display = "none";
+    dlBtn.style.display = "none";
   }
 
-  // RS Block capacities for Error Correction Level M (index 1) across versions 1-10
-  const RS_BLOCKS = [
-    null,
-    [[1, 26, 16]],
-    [[1, 44, 28]],
-    [[1, 70, 44]],
-    [[2, 50, 32]],
-    [[2, 67, 43]],
-    [[4, 43, 27]],
-    [[4, 49, 31]],
-    [[2, 60, 38], [2, 61, 39]],
-    [[3, 58, 36], [2, 59, 37]],
-    [[4, 69, 43], [1, 70, 44]]
-  ];
-
-  const PATTERN_POS = [
-    [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
-, [6, 24, 42], [6, 26, 46], [6, 28, 50]
-  ];
-
-  function BitBuffer() { this.buffer = []; this.length = 0; }
-  BitBuffer.prototype.put = function(num, len) {
-    for (let i = 0; i < len; i++) {
-      const bit = ((num >>> (len - i - 1)) & 1) === 1;
-      const idx = Math.floor(this.length / 8);
-      if (this.buffer.length <= idx) this.buffer.push(0);
-      if (bit) this.buffer[idx] |= (0x80 >>> (this.length % 8));
-      this.length++;
-    }
-  };
-
-  function encodeUTF8(str) {
-    const utf8 = unescape(encodeURIComponent(str));
-    const bytes = [];
-    for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
-    return bytes;
+  function showQR(data) {
+    dlBtn.style.display = "none";
+    qrBox.style.display = "block";
+    qrImg.onload = () => { dlBtn.style.display = "block"; };
+    qrImg.src = "https://qrserver.com" + encodeURIComponent(data);
   }
 
-  function createMatrix(text) {
-    const dataBytes = encodeUTF8(text);
-    let version = 1;
-    for (; version <= 10; version++) {
-      const blocks = RS_BLOCKS[version];
-      let totalDataCap = 0;
-      blocks.forEach(b => totalDataCap += b[0] * b[2]);
-      const headerBytes = version < 10 ? 2 : 3;
-      if (dataBytes.length + headerBytes <= totalDataCap) break;
-    }
-    if (version > 10) throw new Error("Text too long for QR");
+  function makeTextQR() {
+    const val = document.getElementById("text-val").value.trim();
+    if (!val) return alert("Enter text or URL first.");
+    showQR(val);
+  }
 
-    const blocksSpec = RS_BLOCKS[version];
-    const rsBlocks = [];
-    blocksSpec.forEach(b => {
-      for (let i = 0; i < b[0]; i++) rsBlocks.push({ total: b[1], data: b[2] });
-    });
+  function makeUpiQR() {
+    const pa = document.getElementById("upi-id").value.trim();
+    const pn = document.getElementById("upi-name").value.trim();
+    const am = document.getElementById("upi-amt").value.trim();
+    const tn = document.getElementById("upi-note").value.trim();
+    if (!pa.includes("@") || !pn) return alert("Enter valid UPI ID and Name.");
 
-    const buf = new BitBuffer();
-    buf.put(4, 4); // Byte mode
-    buf.put(dataBytes.length, version < 10 ? 8 : 16);
-    dataBytes.forEach(b => buf.put(b, 8));
+    let upi = `upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(pn)}&cu=INR`;
+    if (am > 0) upi += `&am=${encodeURIComponent(am)}`;
+    if (tn) upi += `&tn=${encodeURIComponent(tn)}`;
+    showQR(upi);
+  }
 
-    const totalDataCount = rsBlocks.reduce((s, b) => s + b.data, 0);
-    if (buf.length + 4 <= totalDataCount * 8) buf.put(0, 4);
-    while (buf.length % 8 !== 0) buf.put(0, 1);
-    while (buf.buffer.length < totalDataCount) {
-      buf.put(0xEC, 8);
-      if (buf.buffer.length >= totalDataCount) break;
-      buf.put(0x11, 8);
-    }
-
-    let offset = 0, maxDc = 0, maxEc = 0;
-    const dcdata = [], ecdata = [];
-    rsBlocks.forEach((b, r) => {
-      dcdata[r] = buf.buffer.slice(offset, offset + b.data);
-      offset += b.data;
-      const ecLen = b.total - b.data;
-      maxDc = Math.max(maxDc, b.data);
-      maxEc = Math.max(maxEc, ecLen);
-      const rsPoly = getErrorCorrectPoly(ecLen);
-      const rawPoly = new Poly(dcdata[r], rsPoly.len() - 1);
-      const modPoly = rawPoly.mod(rsPoly);
-      ecdata[r] = new Array(rsPoly.len() - 1);
-      for (let i = 0; i < ecdata[r].length; i++) {
-        const modIdx = i + modPoly.len() - ecdata[r].length;
-        ecdata[r][i] = modIdx >= 0 ? modPoly.get(modIdx) : 0;
-      }
-    });
-
-    const codewords = [];
-    for (let i = 0; i < maxDc; i++)
-      for (let r = 0; r < rsBlocks.length; r++)
-        if (i < dcdata[r].length) codewords.push(dcdata[r][i]);
-    for (let i = 0; i < maxEc; i++)
-      for (let r = 0; r < rsBlocks.length; r++)
-        if (i < ecdata[r].length) codewords.push(ecdata[r][i]);
-
-    const size = version * 4 + 17;
-    const modules = Array.from({ length: size }, () => new Array(size).fill(null));
-
-    function setupFinder(row, col) {
-      for (let r = -1; r <= 7; r++) {
-        if (row + r < 0 || row + r >= size) continue;
-        for (let c = -1; c <= 7; c++) {
-          if (col + c < 0 || col + c >= size) continue;
-          const on = (r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
-                     (c >= 0 && c <= 6 && (r === 0 || r === 6)) ||
-                     (r >= 2 && r <= 4 && c >= 2 && c <= 4);
-          modules[row + r][col + c] = on;
-        }
-      }
-    }
-
-    setupFinder(0, 0);
-    setupFinder(size - 7, 0);
-    setupFinder(0, size - 7);
-
-    // Alignment patterns
-    const pos = PATTERN_POS[version - 1];
-    for (let i = 0; i < pos.length; i++) {
-      for (let j = 0; j < pos.length; j++) {
-        const row = pos[i], col = pos[j];
-        if (modules[row][col] !== null) continue;
-        for (let r = -2; r <= 2; r++)
-          for (let c = -2; c <= 2; c++)
-            modules[row + r][col + c] = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
-      }
-    }
-
-    // Timing patterns
-    for (let i = 8; i < size - 8; i++) {
-      if (modules[i][6] === null) modules[i][6] = i % 2 === 0;
-      if (modules[6][i] === null) modules[6][i] = i % 2 === 0;
-    }
-
-    // Reserve format info (Mask pattern 0, ECC Level M -> 0b101010000010010 = 0x5412)
-    const formatBits = 0x5412;
-    for (let i = 0; i < 15; i++) {
-  const mod = ((formatBits >> i) & 1) === 1;
-if (i < 6) modules[i][8] = mod;
-else if (i < 8) modules[i + 1][8] = mod;
-else modules[size - 15 + i][8] = mod;
-if (i < 8) modules[8][size - i - 1] = mod;
-else if (i < 9) modules[8][15 - i] = mod;
-else modules[8][15 - i - 1] = mod;
-}
-modules[size - 8][8] = true;
-// Place data bits with mask 0 ((row + col) % 2 === 0)
-let inc = -1, row = size - 1, bitIdx = 7, byteIdx = 0;
-for (let col = size - 1; col > 0; col -= 2) {
-if (col === 6) col--;
-while (true) {
-for (let c = 0; c < 2; c++) {
-if (modules[row][col - c] === null) {
-let dark = false;
-if (byteIdx < codewords.length) {
-dark = ((codewords[byteIdx] >>> bitIdx) & 1) === 1;
-}
-if ((row + col - c) % 2 === 0) dark = !dark;
-modules[row][col - c] = dark;
-bitIdx--;
-if (bitIdx === -1) { byteIdx++; bitIdx = 7; }
-}
-}
-row += inc;
-if (row < 0 || size <= row) { row -= inc; inc = -inc; break; }
-}
-}
-return modules;
-}
-return {
-drawToCanvas: function(canvas, text, pixelSize = 240) {
-const matrix = createMatrix(text);
-const count = matrix.length;
-const quietZone = 4;
-const totalModules = count + quietZone * 2;
-const scale = Math.max(4, Math.floor(pixelSize / totalModules));
-const finalSize = totalModules * scale;
-canvas.width = finalSize;
-canvas.height = finalSize;
-const ctx = canvas.getContext("2d");
-ctx.fillStyle = "#ffffff";
-ctx.fillRect(0, 0, finalSize, finalSize);
-ctx.fillStyle = "#000000";
-for (let r = 0; r < count; r++) {
-for (let c = 0; c < count; c++) {
-if (matrix[r][c]) {
-ctx.fillRect((c + quietZone) * scale, (r + quietZone) * scale, scale, scale);
-}
-}
-}
-}
-};
-})();
-/* UI Controller */
-const qrWrapper = document.getElementById("qr-wrapper");
-const qrContainer = document.getElementById("qrcode");
-const downloadBtn = document.getElementById("download-btn");
-function switchTab(tab, btnElement) {
-document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
-document.querySelectorAll(".form-section").forEach(sec => sec.classList.remove("active"));
-btnElement.classList.add("active");
-document.getElementById(tab + "-section").classList.add("active");
-qrContainer.innerHTML = "";
-qrWrapper.style.display = "none";
-downloadBtn.style.display = "none";
-}
-function renderQR(dataString) {
-try {
-qrContainer.innerHTML = "";
-const canvas = document.createElement("canvas");
-MiniQR.drawToCanvas(canvas, dataString, 260);
-qrContainer.appendChild(canvas);
-// 1. Show QR code first
-qrWrapper.style.display = "block";
-// 2. Show download button after QR is visible
-downloadBtn.style.display = "block";
-} catch (err) {
-alert("Could not generate QR: " + err.message);
-}
-}
-function generateStandardQR() {
-const text = document.getElementById("text-input").value.trim();
-if (!text) return alert("Please enter some text or a URL.");
-renderQR(text);
-}
-function generateUpiQR() {
-const pa = document.getElementById("upi-id").value.trim();
-const pn = document.getElementById("upi-name").value.trim();
-const am = document.getElementById("upi-amount").value.trim();
-const tn = document.getElementById("upi-note").value.trim();
-if (!pa || !pa.includes("@")) {
-return alert("Please enter a valid UPI ID (e.g., username@bank).");
-}
-if (!pn) {
-return alert("Please enter the Payee or Business Name.");
-}
-let upiUrl = upi://pay?pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(pn)}&cu=INR;
-if (am && parseFloat(am) > 0) {
-upiUrl += &am=${encodeURIComponent(am)};
-}
-if (tn) {
-upiUrl += &tn=${encodeURIComponent(tn)};
-}
-renderQR(upiUrl);
-}
-function downloadQR() {
-const canvas = qrContainer.querySelector("canvas");
-if (!canvas) return alert("Please generate a QR code first.");
-const link = document.createElement("a");
-link.href = canvas.toDataURL("image/png");
-link.download = "qr-code.png";
-document.body.appendChild(link);
-link.click();
-document.body.removeChild(link);
-}
+  async function downloadQR() {
+    const res = await fetch(qrImg.src);
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "qr-code.png";
+    a.click();
+  }
 </script>
+</body>
 </html>
