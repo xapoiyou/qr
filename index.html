@@ -3,268 +3,258 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Collect Ride Fare - UPI QR</title>
+  <title>QR Scanner to Text &amp; QR Cloner</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #121212;
-      color: #1a1a1a;
+      color: #fff;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
       padding: 16px;
     }
-    .app-card {
-      background: #ffffff;
+    .card {
+      background: #1e1e1e;
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-    .top-banner {
-      background: #FFCA20;
-      padding: 18px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 2px solid #f0b90b;
-    }
-    .top-banner h1 {
-      font-size: 18px;
-      font-weight: 800;
-      color: #111;
-      letter-spacing: -0.3px;
-    }
-    .status-pill {
-      background: #111;
-      color: #FFCA20;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .body-content {
-      padding: 20px;
-    }
-    .fare-box {
-      background: #F8F9FA;
-      border: 2px solid #E9ECEF;
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      transition: border-color 0.2s;
-    }
-    .fare-box:focus-within {
-      border-color: #FFCA20;
-      background: #FFFDF5;
-    }
-    .fare-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: #6c757d;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      display: block;
-      margin-bottom: 4px;
-    }
-    .fare-input-row {
-      display: flex;
-      align-items: center;
-    }
-    .currency {
-      font-size: 28px;
-      font-weight: 800;
-      color: #111;
-      margin-right: 6px;
-    }
-    input[type="number"] {
-      width: 100%;
-      border: none;
-      background: transparent;
-      font-size: 28px;
-      font-weight: 800;
-      color: #111;
-      outline: none;
-    }
-    input[type="number"]::placeholder {
-      color: #adb5bd;
-      font-weight: 600;
-      font-size: 20px;
-    }
-    .quick-chips {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .chip {
-      flex: 1;
-      background: #F1F3F5;
-      border: 1px solid #DEE2E6;
-      border-radius: 8px;
-      padding: 8px 0;
-      font-size: 13px;
-      font-weight: 700;
-      color: #333;
-      cursor: pointer;
-    }
-    .chip:active {
-      background: #FFCA20;
-      border-color: #111;
-    }
-    .gen-btn {
-      width: 100%;
-      background: #FFCA20;
-      color: #111;
-      border: none;
-      padding: 14px;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 10px rgba(255, 202, 32, 0.35);
-    }
-    .gen-btn:active {
-      transform: scale(0.99);
-      background: #f5be0b;
-    }
-    #qr-section {
-      display: none;
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 2px dashed #E9ECEF;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
       text-align: center;
     }
-    .scan-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: #495057;
-      margin-bottom: 4px;
-      letter-spacing: 0.4px;
-    }
-    .amount-display {
-      font-size: 26px;
-      font-weight: 900;
-      color: #111;
+    h2 { font-size: 19px; margin-bottom: 14px; color: #FFCA20; }
+    #cam-box {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      border: 2px solid #FFCA20;
+      display: none;
       margin-bottom: 12px;
     }
+    video {
+      width: 100%;
+      display: block;
+      max-height: 280px;
+      object-fit: cover;
+    }
+    .scan-line {
+      position: absolute;
+      top: 50%;
+      left: 10%;
+      right: 10%;
+      height: 2px;
+      background: #FFCA20;
+      box-shadow: 0 0 8px #FFCA20;
+    }
+    #status {
+      font-size: 13px;
+      color: #bbb;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    #result-box {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed #333;
+    }
+    .label {
+      display: block;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFCA20;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+    textarea {
+      width: 100%;
+      background: #2a2a2a;
+      color: #fff;
+      border: 1px solid #444;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      min-height: 76px;
+      margin-bottom: 14px;
+      resize: vertical;
+      font-family: inherit;
+    }
     .qr-frame {
-      display: inline-block;
-      padding: 12px;
       background: #fff;
-      border: 3px solid #FFCA20;
+      padding: 14px;
       border-radius: 16px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      display: inline-block;
+      border: 3px solid #FFCA20;
+      margin-bottom: 12px;
     }
     #qr-canvas {
       display: block;
-      width: 210px;
-      height: 210px;
+      width: 240px;
+      height: 240px;
       image-rendering: pixelated;
     }
-    .upi-apps-hint {
-      font-size: 12px;
-      color: #6c757d;
-      margin-top: 10px;
-      font-weight: 600;
-    }
-    #dl-btn {
-      display: none;
+    .btn {
       width: 100%;
-      background: #111111;
-      color: #FFCA20;
-      border: none;
       padding: 13px;
+      border: none;
       border-radius: 12px;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      margin-top: 14px;
+      margin-top: 8px;
+      display: block;
     }
+    .btn-yellow { background: #FFCA20; color: #111; }
+    .btn-green { background: #28a745; color: #fff; }
+    .btn-dark { background: #2c2c2c; color: #FFCA20; border: 1px solid #444; }
   </style>
 </head>
 <body>
 
-<div class="app-card">
-  <div class="top-banner">
-    <h1>Collect Ride Fare</h1>
-    <span class="status-pill">UPI QR</span>
+<div class="card">
+  <h2>Scan QR &rarr; Text &rarr; New QR</h2>
+  <div id="status">Tap below to scan any QR code</div>
+
+  <div id="cam-box">
+    <video id="video" playsinline autoplay muted></video>
+    <div class="scan-line"></div>
   </div>
 
-  <div class="body-content">
-    <div class="fare-box">
-      <span class="fare-label">Total Fare to Collect</span>
-      <div class="fare-input-row">
-        <span class="currency">₹</span>
-        <input type="number" id="upi-amt" placeholder="Any Amount" min="1" step="any" />
-      </div>
+  <div id="scan-controls">
+    <button class="btn btn-yellow" onclick="document.getElementById('snap-input').click()">Open Camera &amp; Scan QR</button>
+    <button class="btn btn-dark" onclick="startLiveCamera()">Live Video Auto-Scan</button>
+    <button class="btn btn-dark" onclick="document.getElementById('gallery-input').click()">Pick QR from Gallery</button>
+    <input type="file" id="snap-input" accept="image/*" capture="environment" style="display:none" onchange="decodeImageFile(this)">
+    <input type="file" id="gallery-input" accept="image/*" style="display:none" onchange="decodeImageFile(this)">
+  </div>
+
+  <div id="result-box">
+    <span class="label">1. Converted Text (Editable)</span>
+    <textarea id="decoded-text" oninput="renderFromText()"></textarea>
+
+    <span class="label">2. Re-Generated QR Code</span>
+    <div class="qr-frame">
+      <canvas id="qr-canvas"></canvas>
     </div>
 
-    <div class="quick-chips">
-      <button class="chip" onclick="setAmt(1)">1</button>
-      <button class="chip" onclick="setAmt(2)">2</button>
-      <button class="chip" onclick="setAmt(3)">3</button>
-      <button class="chip" onclick="setAmt(5)">5</button>
-      <button class="chip" onclick="setAmt(30)">30</button>
-      <button class="chip" onclick="setAmt(50)">50</button>
-      <button class="chip" onclick="setAmt(100)">100</button>
-      <button class="chip" onclick="clearAmt()">Clear</button>
-    </div>
-
-    <button class="gen-btn" onclick="makeUpiQR()">Show Payment QR</button>
-
-    <div id="qr-section">
-      <div class="scan-title">ASK CUSTOMER TO SCAN &amp; PAY</div>
-      <div class="amount-display" id="fare-banner">Open Amount</div>
-      <div class="qr-frame">
-        <canvas id="qr-canvas"></canvas>
-      </div>
-      <div class="upi-apps-hint">GPay • PhonePe • Paytm • BHIM</div>
-      <button id="dl-btn" onclick="downloadQR()">Download QR Image</button>
-    </div>
+    <button class="btn btn-green" onclick="downloadQR()">Download QR PNG</button>
+    <button class="btn btn-yellow" onclick="resetView()">Scan Another QR</button>
   </div>
 </div>
 
 <script>
-const MY_UPI_ID = "paytmqr2810050501011hhnizc2hmqs@paytm";
-const MY_NAME = "Patel Harshil";
-const QR=(function(){const E=new Array(256),L=new Array(256);for(let i=0;i<8;i++)E[i]=1<<i;for(let i=8;i<256;i++)E[i]=E[i-4]^E[i-5]^E[i-6]^E[i-8];for(let i=0;i<255;i++)L[E[i]]=i;function gexp(n){while(n<0)n+=255;while(n>=256)n-=255;return E[n]}function glog(n){return L[n]}function Poly(num,sh){let o=0;while(o<num.length&&num[o]===0)o++;this.num=new Array(num.length-o+sh);for(let i=0;i<num.length-o;i++)this.num[i]=num[i+o]}Poly.prototype.get=function(i){return this.num[i]};Poly.prototype.len=function(){return this.num.length};Poly.prototype.mul=function(e){const n=new Array(this.len()+e.len()-1).fill(0);for(let i=0;i<this.len();i++)for(let j=0;j<e.len();j++)n[i+j]^=gexp(glog(this.get(i))+glog(e.get(j)));return new Poly(n,0)};Poly.prototype.mod=function(e){if(this.len()-e.len()<0)return this;const r=glog(this.get(0))-glog(e.get(0)),n=this.num.slice();for(let i=0;i<e.len();i++)n[i]^=gexp(glog(e.get(i))+r);return new Poly(n,0).mod(e)};function ecPoly(len){let a=new Poly([1],0);for(let i=0;i<len;i++)a=a.mul(new Poly([1,gexp(i)],0));return a}const RS=[null,[[1,26,16]],[[1,44,28]],[[1,70,44]],[[2,50,32]],[[2,67,43]],[[4,43,27]],[[4,49,31]],[[2,60,38],[2,61,39]],[[3,58,36],[2,59,37]],[[4,69,43],[1,70,44]]],AP=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]],VI=[0,0,0,0,0,0,0,0x07C94,0x085BC,0x09A99,0x0A4D3];function draw(canvas,text){const u=unescape(encodeURIComponent(text)),bytes=[];for(let i=0;i<u.length;i++)bytes.push(u.charCodeAt(i));let v=1;for(;v<=10;v++){let cap=0;RS[v].forEach(b=>cap+=b[0]*b[2]);if(bytes.length+(v<10?2:3)<=cap)break}const blocks=[];RS[v].forEach(b=>{for(let i=0;i<b[0];i++)blocks.push({t:b[1],d:b[2]})});const buf=[];let bl=0;function put(n,l){for(let i=0;i<l;i++){const bit=((n>>>(l-i-1))&1)===1,idx=bl>>3;if(buf.length<=idx)buf.push(0);if(bit)buf[idx]|=(128>>>(bl&7));bl++}}put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));const tot=blocks.reduce((s,b)=>s+b.d,0);if(bl+4<=tot*8)put(0,4);while(bl&7)put(0,1);while(buf.length<tot){put(236,8);if(buf.length<tot)put(17,8)}let off=0,mdc=0,mec=0;const dc=[],ec=[];blocks.forEach((b,r)=>{dc[r]=buf.slice(off,off+b.d);off+=b.d;const el=b.t-b.d;mdc=Math.max(mdc,b.d);mec=Math.max(mec,el);const rp=ecPoly(el),mp=new Poly(dc[r],rp.len()-1).mod(rp);ec[r]=new Array(rp.len()-1);for(let i=0;i<ec[r].length;i++){const mi=i+mp.len()-ec[r].length;ec[r][i]=mi>=0?mp.get(mi):0}});const cw=[];for(let i=0;i<mdc;i++)for(let r=0;r<blocks.length;r++)if(i<dc[r].length)cw.push(dc[r][i]);for(let i=0;i<mec;i++)for(let r=0;r<blocks.length;r++)if(i<ec[r].length)cw.push(ec[r][i]);const sz=v*4+17,m=Array.from({length:sz},()=>new Array(sz).fill(null));function finder(row,col){for(let r=-1;r<=7;r++)if(row+r>=0&&row+r<sz)for(let c=-1;c<=7;c++)if(col+c>=0&&col+c<sz)m[row+r][col+c]=(r>=0&&r<=6&&(c===0||c===6))||(c>=0&&c<=6&&(r===0||r===6))||(r>=2&&r<=4&&c>=2&&c<=4)}finder(0,0);finder(sz-7,0);finder(0,sz-7);const pos=AP[v-1];for(let i=0;i<pos.length;i++)for(let j=0;j<pos.length;j++){const r0=pos[i],c0=pos[j];if(m[r0][c0]!==null)continue;for(let r=-2;r<=2;r++)for(let c=-2;c<=2;c++)m[r0+r][c0+c]=Math.abs(r)===2||Math.abs(c)===2||(r===0&&c===0)}for(let i=8;i<sz-8;i++){if(m[i][6]===null)m[i][6]=i%2===0;if(m[6][i]===null)m[6][i]=i%2===0}const fb=0x5412;for(let i=0;i<15;i++){const mod=((fb>>i)&1)===1;if(i<6)m[i][8]=mod;else if(i<8)m[i+1][8]=mod;else m[sz-15+i][8]=mod;if(i<8)m[8][sz-i-1]=mod;else if(i<9)m[8][15-i]=mod;else m[8][15-i-1]=mod}m[sz-8][8]=true;if(v>=7){const vb=VI[v];for(let i=0;i<18;i++){const mod=((vb>>i)&1)===1,a=Math.floor(i/3),b=i%3;m[a][sz-11+b]=mod;m[sz-11+b][a]=mod}}let inc=-1,row=sz-1,bi=7,by=0;for(let col=sz-1;col>0;col-=2){if(col===6)col--;while(true){for(let c=0;c<2;c++)if(m[row][col-c]===null){let d=by<cw.length?((cw[by]>>>bi)&1)===1:false;if((row+col-c)%2===0)d=!d;m[row][col-c]=d;if(--bi<0){by++;bi=7}}row+=inc;if(row<0||row>=sz){row-=inc;inc=-inc;break}}}const q=4,totM=sz+q*2,sc=8,px=totM*sc;canvas.width=px;canvas.height=px;const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,px,px);ctx.fillStyle="#000";for(let r=0;r<sz;r++)for(let c=0;c<sz;c++)if(m[r][c])ctx.fillRect((c+q)*sc,(r+q)*sc,sc,sc)}return{draw}})();
-const amtInput = document.getElementById("upi-amt");
-const qrSection = document.getElementById("qr-section");
+const QR=(function(){const E=new Array(256),L=new Array(256);for(let i=0;i<8;i++)E[i]=1<<i;for(let i=8;i<256;i++)E[i]=E[i-4]^E[i-5]^E[i-6]^E[i-8];for(let i=0;i<255;i++)L[E[i]]=i;function gexp(n){while(n<0)n+=255;while(n>=256)n-=255;return E[n]}function glog(n){return L[n]}function Poly(num,sh){let o=0;while(o<num.length&&num[o]===0)o++;this.num=new Array(num.length-o+sh);for(let i=0;i<num.length-o;i++)this.num[i]=num[i+o]}Poly.prototype.get=function(i){return this.num[i]};Poly.prototype.len=function(){return this.num.length};Poly.prototype.mul=function(e){const n=new Array(this.len()+e.len()-1).fill(0);for(let i=0;i<this.len();i++)for(let j=0;j<e.len();j++)n[i+j]^=gexp(glog(this.get(i))+glog(e.get(j)));return new Poly(n,0)};Poly.prototype.mod=function(e){if(this.len()-e.len()<0)return this;const r=glog(this.get(0))-glog(e.get(0)),n=this.num.slice();for(let i=0;i<e.len();i++)n[i]^=gexp(glog(e.get(i))+r);return new Poly(n,0).mod(e)};function ecPoly(len){let a=new Poly([1],0);for(let i=0;i<len;i++)a=a.mul(new Poly([1,gexp(i)],0));return a}const RS=[null,[[1,26,16]],[[1,44,28]],[[1,70,44]],[[2,50,32]],[[2,67,43]],[[4,43,27]],[[4,49,31]],[[2,60,38],[2,61,39]],[[3,58,36],[2,59,37]],[[4,69,43],[1,70,44]],[[1,80,50],[4,81,51]],[[6,58,36],[2,59,37]],[[8,59,37],[1,60,38]],[[4,64,40],[5,65,41]],[[5,65,41],[5,66,42]],[[7,73,45],[3,74,46]],[[10,74,46],[1,75,47]],[[9,69,43],[4,70,44]],[[3,70,44],[11,71,45]],[[3,67,41],[13,68,42]],[[17,68,42]],[[17,74,46]],[[4,75,47],[14,76,48]],[[6,73,45],[14,74,46]],[[8,75,47],[13,76,48]]],AP=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110]],VI=[0,0,0,0,0,0,0,0x07C94,0x085BC,0x09A99,0x0A4D3,0x0BBF6,0x0C762,0x0D847,0x0E60D,0x0F928,0x10B78,0x1145D,0x12A17,0x13532,0x149A6,0x15683,0x168C9,0x177EC,0x18EC4,0x191E1];function draw(canvas,text){const u=unescape(encodeURIComponent(text)),bytes=[];for(let i=0;i<u.length;i++)bytes.push(u.charCodeAt(i));let v=1;for(;v<=25;v++){let cap=0;RS[v].forEach(b=>cap+=b[0]*b[2]);if(bytes.length+(v<10?2:3)<=cap)break}if(v>25)throw new Error("Text exceeds 1,000+ chars");const blocks=[];RS[v].forEach(b=>{for(let i=0;i<b[0];i++)blocks.push({t:b[1],d:b[2]})});const buf=[];let bl=0;function put(n,l){for(let i=0;i<l;i++){const bit=((n>>>(l-i-1))&1)===1,idx=bl>>3;if(buf.length<=idx)buf.push(0);if(bit)buf[idx]|=(128>>>(bl&7));bl++}}put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));const tot=blocks.reduce((s,b)=>s+b.d,0);if(bl+4<=tot*8)put(0,4);while(bl&7)put(0,1);while(buf.length<tot){put(236,8);if(buf.length<tot)put(17,8)}let off=0,mdc=0,mec=0;const dc=[],ec=[];blocks.forEach((b,r)=>{dc[r]=buf.slice(off,off+b.d);off+=b.d;const el=b.t-b.d;mdc=Math.max(mdc,b.d);mec=Math.max(mec,el);const rp=ecPoly(el),mp=new Poly(dc[r],rp.len()-1).mod(rp);ec[r]=new Array(rp.len()-1);for(let i=0;i<ec[r].length;i++){const mi=i+mp.len()-ec[r].length;ec[r][i]=mi>=0?mp.get(mi):0}});const cw=[];for(let i=0;i<mdc;i++)for(let r=0;r<blocks.length;r++)if(i<dc[r].length)cw.push(dc[r][i]);for(let i=0;i<mec;i++)for(let r=0;r<blocks.length;r++)if(i<ec[r].length)cw.push(ec[r][i]);const sz=v*4+17,m=Array.from({length:sz},()=>new Array(sz).fill(null));function finder(row,col){for(let r=-1;r<=7;r++)if(row+r>=0&&row+r<sz)for(let c=-1;c<=7;c++)if(col+c>=0&&col+c<sz)m[row+r][col+c]=(r>=0&&r<=6&&(c===0||c===6))||(c>=0&&c<=6&&(r===0||r===6))||(r>=2&&r<=4&&c>=2&&c<=4)}finder(0,0);finder(sz-7,0);finder(0,sz-7);const pos=AP[v-1];for(let i=0;i<pos.length;i++)for(let j=0;j<pos.length;j++){const r0=pos[i],c0=pos[j];if(m[r0][c0]!==null)continue;for(let r=-2;r<=2;r++)for(let c=-2;c<=2;c++)m[r0+r][c0+c]=Math.abs(r)===2||Math.abs(c)===2||(r===0&&c===0)}for(let i=8;i<sz-8;i++){if(m[i][6]===null)m[i][6]=i%2===0;if(m[6][i]===null)m[6][i]=i%2===0}const fb=0x5412;for(let i=0;i<15;i++){const mod=((fb>>i)&1)===1;if(i<6)m[i][8]=mod;else if(i<8)m[i+1][8]=mod;else m[sz-15+i][8]=mod;if(i<8)m[8][sz-i-1]=mod;else if(i<9)m[8][15-i]=mod;else m[8][15-i-1]=mod}m[sz-8][8]=true;if(v>=7){const vb=VI[v];for(let i=0;i<18;i++){const mod=((vb>>i)&1)===1,a=Math.floor(i/3),b=i%3;m[a][sz-11+b]=mod;m[sz-11+b][a]=mod}}let inc=-1,row=sz-1,bi=7,by=0;for(let col=sz-1;col>0;col-=2){if(col===6)col--;while(true){for(let c=0;c<2;c++)if(m[row][col-c]===null){let d=by<cw.length?((cw[by]>>>bi)&1)===1:false;if((row+col-c)%2===0)d=!d;m[row][col-c]=d;if(--bi<0){by++;bi=7}}row+=inc;if(row<0||row>=sz){row-=inc;inc=-inc;break}}}const q=4,totM=sz+q*2,sc=6,px=totM*sc;canvas.width=px;canvas.height=px;const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,px,px);ctx.fillStyle="#000";for(let r=0;r<sz;r++)for(let c=0;c<sz;c++)if(m[r][c])ctx.fillRect((c+q)*sc,(r+q)*sc,sc,sc)}return{draw}})();
+
+const video = document.getElementById("video");
+const camBox = document.getElementById("cam-box");
+const statusEl = document.getElementById("status");
+const scanControls = document.getElementById("scan-controls");
+const resultBox = document.getElementById("result-box");
+const decodedTextEl = document.getElementById("decoded-text");
 const qrCanvas = document.getElementById("qr-canvas");
-const fareBanner = document.getElementById("fare-banner");
-const dlBtn = document.getElementById("dl-btn");
-function setAmt(val) {
-const current = parseFloat(amtInput.value) || 0;
-amtInput.value = current + val;
+
+let stream = null;
+let scanning = false;
+
+async function startLiveCamera() {
+  stopCamera();
+  resultBox.style.display = "none";
+  if (!("BarcodeDetector" in window)) {
+    statusEl.textContent = "Live video scan not supported here. Use 'Open Camera & Scan QR' above.";
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    camBox.style.display = "block";
+    scanControls.style.display = "none";
+    video.srcObject = stream;
+    await video.play();
+ statusEl.textContent = "Point camera at QR code...";
+scanning = true;
+const detector = new BarcodeDetector({ formats: ["qr_code"] });
+const loop = async () => {
+if (!scanning) return;
+try {
+if (video.readyState === video.HAVE_ENOUGH_DATA) {
+const codes = await detector.detect(video);
+if (codes.length > 0) {
+stopCamera();
+handleDecodedText(codes[0].rawValue);
+return;
 }
-function clearAmt() {
-amtInput.value = "";
-qrSection.style.display = "none";
-dlBtn.style.display = "none";
 }
-function makeUpiQR() {
-const am = amtInput.value.trim();
-let upi = "upi://pay?pa=" + encodeURIComponent(MY_UPI_ID) + "&pn=" + encodeURIComponent(MY_NAME) + "&cu=INR";
-if (parseFloat(am) > 0) {
-upi += "&am=" + encodeURIComponent(am);
-fareBanner.textContent = "₹" + am;
+} catch (e) {}
+requestAnimationFrame(loop);
+};
+loop();
+} catch (err) {
+stopCamera();
+statusEl.textContent = "Live video blocked by browser. Tap 'Open Camera & Scan QR' below instead.";
+}
+}
+async function decodeImageFile(input) {
+const file = input.files[0];
+if (!file) return;
+statusEl.textContent = "Reading QR from photo...";
+try {
+if (!("BarcodeDetector" in window)) {
+statusEl.textContent = "Please open this page in Google Chrome on Android.";
+return;
+}
+const bitmap = await createImageBitmap(file);
+const detector = new BarcodeDetector({ formats: ["qr_code"] });
+const codes = await detector.detect(bitmap);
+if (codes.length > 0) {
+stopCamera();
+handleDecodedText(codes[0].rawValue);
 } else {
-fareBanner.textContent = " ";
+statusEl.textContent = "No QR code found. Try taking a clearer photo.";
 }
-QR.draw(qrCanvas, upi);
-qrSection.style.display = "block";
-dlBtn.style.display = "block";
+} catch (err) {
+statusEl.textContent = "Could not read image: " + err.message;
+}
+input.value = "";
+}
+function handleDecodedText(text) {
+decodedTextEl.value = text;
+renderFromText();
+scanControls.style.display = "none";
+resultBox.style.display = "block";
+statusEl.textContent = "QR converted to text & re-generated (" + text.length + " chars)";
+}
+function renderFromText() {
+const text = decodedTextEl.value;
+if (!text) return;
+try {
+QR.draw(qrCanvas, text);
+} catch (err) {
+statusEl.textContent = "Error generating QR: " + err.message;
+}
+}
+function stopCamera() {
+scanning = false;
+if (stream) {
+stream.getTracks().forEach(t => t.stop());
+stream = null;
+}
+camBox.style.display = "none";
+}
+function resetView() {
+resultBox.style.display = "none";
+scanControls.style.display = "block";
+statusEl.textContent = "Tap below to scan any QR code";
 }
 function downloadQR() {
-const am = amtInput.value.trim();
 const a = document.createElement("a");
 a.href = qrCanvas.toDataURL("image/png");
-a.download = am ? "fare-qr-" + am + ".png" : "fare-qr.png";
+a.download = "cloned-qr.png";
 document.body.appendChild(a);
 a.click();
 document.body.removeChild(a);
