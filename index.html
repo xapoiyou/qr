@@ -63,15 +63,28 @@
       padding-top: 16px;
       border-top: 1px dashed #333;
     }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
     .label {
-      display: block;
-      text-align: left;
       font-size: 11px;
       font-weight: 700;
       color: #FFCA20;
       text-transform: uppercase;
-      margin-bottom: 6px;
       letter-spacing: 0.5px;
+    }
+    .copy-mini {
+      background: #333;
+      color: #FFCA20;
+      border: 1px solid #555;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
     textarea {
       width: 100%;
@@ -80,11 +93,11 @@
       border: 1px solid #444;
       border-radius: 10px;
       padding: 10px;
-      font-size: 13px;
-      min-height: 76px;
+      font-size: 12px;
+      min-height: 80px;
       margin-bottom: 14px;
       resize: vertical;
-      font-family: inherit;
+      font-family: monospace;
     }
     .qr-frame {
       background: #fff;
@@ -136,10 +149,15 @@
   </div>
 
   <div id="result-box">
-    <span class="label">1. Converted Text (Editable)</span>
+    <div class="label-row">
+      <span class="label">1. Extracted Text</span>
+      <button class="copy-mini" onclick="copyText()">Copy Text</button>
+    </div>
     <textarea id="decoded-text" oninput="renderFromText()"></textarea>
 
-    <span class="label">2. Re-Generated QR Code</span>
+    <div class="label-row">
+      <span class="label">2. Re-Generated Scannable QR</span>
+    </div>
     <div class="qr-frame">
       <canvas id="qr-canvas"></canvas>
     </div>
@@ -167,16 +185,16 @@ async function startLiveCamera() {
   stopCamera();
   resultBox.style.display = "none";
   if (!("BarcodeDetector" in window)) {
-    statusEl.textContent = "Live video scan not supported here. Use 'Open Camera & Scan QR' above.";
-    return;
-  }
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-    camBox.style.display = "block";
-    scanControls.style.display = "none";
-    video.srcObject = stream;
-    await video.play();
- statusEl.textContent = "Point camera at QR code...";
+statusEl.textContent = "Live video scan not supported here. Use 'Open Camera & Scan QR' above.";
+return;
+}
+try {
+stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+camBox.style.display = "block";
+scanControls.style.display = "none";
+video.srcObject = stream;
+await video.play();
+statusEl.textContent = "Point camera at QR code...";
 scanning = true;
 const detector = new BarcodeDetector({ formats: ["qr_code"] });
 const loop = async () => {
@@ -237,6 +255,10 @@ QR.draw(qrCanvas, text);
 } catch (err) {
 statusEl.textContent = "Error generating QR: " + err.message;
 }
+}
+function copyText() {
+navigator.clipboard.writeText(decodedTextEl.value);
+statusEl.textContent = "Copied text to clipboard!";
 }
 function stopCamera() {
 scanning = false;
