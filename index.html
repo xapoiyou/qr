@@ -135,7 +135,8 @@
   </div>
 
   <div id="result-box">
-
+    <span class="label">1. Converted Text (Editable)</span>
+    <textarea id="decoded-text" oninput="renderFromText()"></textarea>
     <span class="label">QR Code</span>
     <div class="qr-frame">
       <canvas id="qr-canvas"></canvas>
